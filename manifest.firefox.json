@@ -1,0 +1,35 @@
+{
+  "manifest_version": 2,
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "background": {
+    "scripts": ["browser-polyfill.js", "background.js"]
+  },
+  "permissions": [
+    "bookmarks",
+    "storage",
+    "topSites",
+    "contextMenus",
+    "unlimitedStorage",
+    "https://www.bing.com/*",
+    "https://sameerasw.com/*",
+    "https://images.unsplash.com/*"
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "options_page": "options.html",
+  "content_security_policy": "script-src 'self'; object-src 'self'",
+  "web_accessible_resources": [
+    "bookmark_folder.svg",
+    "default_url.svg",
+    "file.svg",
+    "internals.svg",
+    "icon16.png",
+    "icon48.png",
+    "icon128.png"
+  ]
+}

@@ -259,8 +259,8 @@ function renderBookmarks(bookmarks) {
         toggleSettings();
       });
     }
-    // Bookmark folder
-    else if (!bm.url || bm.url.startsWith("chrome://bookmarks")) {
+    // Bookmark folder (no url, or Firefox place: url, or Chrome bookmarks url)
+    else if (!bm.url || bm.url.startsWith("place:") || bm.url.startsWith("chrome://bookmarks")) {
       icon.classList.add("folder-trigger");
       icon.href = "#";
       icon.title = bm.title || "Folder";
@@ -322,7 +322,9 @@ function renderBookmarks(bookmarks) {
                   childInner.appendChild(cImg);
                   childIcon.addEventListener("click", (ce) => {
                     ce.preventDefault();
-                    chrome.tabs.create({ url: `chrome://bookmarks/?id=${child.id}` });
+                    if (!IS_FIREFOX) {
+                      chrome.tabs.create({ url: `chrome://bookmarks/?id=${child.id}` });
+                    }
                   });
                 } else {
                   childIcon.href = child.url;
@@ -354,19 +356,20 @@ function renderBookmarks(bookmarks) {
       
       elementToAppend = icon;
     }
-    // chrome internals
-    else if (bm.url.startsWith("chrome://")) {
+    // chrome internals (Chrome-only; Firefox users won't have chrome:// bookmarks)
+    else if (bm.url.startsWith("chrome://") || bm.url.startsWith("about:")) {
       icon.href = "#";
-      icon.title = bm.title || "Chrome internal page";
+      icon.title = bm.title || "Browser internal page";
       const img = document.createElement("img");
       img.src = "internals.svg";
       img.alt = "";
-      // Open chrome:// url in a new tab
       icon.addEventListener("click", (e) => {
         e.preventDefault();
-        chrome.tabs.create({ url: bm.url }, () => {
-          window.close();
-        });
+        if (!IS_FIREFOX && bm.url.startsWith("chrome://")) {
+          chrome.tabs.create({ url: bm.url }, () => {
+            window.close();
+          });
+        }
       });
       insideIcon.appendChild(img);
     }
@@ -454,6 +457,9 @@ window.addEventListener("resize", () => {
   applyScrollTransition(progress);
 });
 
+// Detect Firefox (no /_favicon/ MV3 virtual path support)
+const IS_FIREFOX = typeof InstallTrigger !== "undefined" || navigator.userAgent.includes("Firefox");
+
 function loadFaviconWithFallbacks(img, url, cacheBuster = false) {
   const cb = cacheBuster ? `&cb=${Date.now()}` : "";
   let hostname = "";
@@ -462,6 +468,7 @@ function loadFaviconWithFallbacks(img, url, cacheBuster = false) {
   } catch (e) {}
 
   const mv3Favicon = (u, size) => {
+    if (IS_FIREFOX) return null; // /_favicon/ is Chrome MV3-only
     try {
       const urlObj = new URL(chrome.runtime.getURL("/_favicon/"));
       urlObj.searchParams.set("pageUrl", u);
@@ -473,7 +480,7 @@ function loadFaviconWithFallbacks(img, url, cacheBuster = false) {
   };
 
   // Fallback list:
-  // 1. Chrome's native local favicon cache (32px / 64px) via virtual MV3 path
+  // 1. Chrome's native local favicon cache (32px / 64px) via virtual MV3 path (Chrome only)
   // 2. Classic Google s2 service (32px)
   // 3. DuckDuckGo favicon service
   const fallbacks = [
@@ -1714,25 +1721,11 @@ function applyThemeMode() {
   });
 }
 
-// Register browser context menu to open settings
-if (typeof chrome !== "undefined" && chrome.contextMenus && chrome.contextMenus.create) {
-  chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({
-      id: "open-settings",
-      title: "Settings (Ctrl+,)",
-      contexts: ["page"]
-    });
-  });
-}
-
-if (typeof chrome !== "undefined" && chrome.contextMenus && chrome.contextMenus.onClicked) {
-  chrome.contextMenus.onClicked.addListener((info, tab) => {
-    if (info.menuItemId === "open-settings" && typeof chrome.tabs !== "undefined" && chrome.tabs.getCurrent) {
-      chrome.tabs.getCurrent((currentTab) => {
-        if (currentTab && tab && currentTab.id === tab.id) {
-          toggleSettings();
-        }
-      });
+// Receive toggle-settings message sent by background.js via contextMenus
+if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage) {
+  chrome.runtime.onMessage.addListener((message) => {
+    if (message && message.action === "toggle-settings") {
+      toggleSettings();
     }
   });
 }

@@ -1,21 +1,29 @@
 {
   "name": "glance",
-  "version": "1.0.0",
-  "description": "A minimalistic, customizable new tab page extension for Chromium-based browsers. It displays your bookmarks in rows and supports setting your own CSS.",
-  "homepage": "https://github.com/Zetaniis/new-tab-with-bookmarks#readme",
+  "version": "4.0",
+  "description": "A minimalistic, customizable new tab page extension. Displays bookmarks in a grid with customizable layout and style.",
+  "homepage": "https://github.com/sameerasw/new-tab-with-bookmarks#readme",
   "bugs": {
-    "url": "https://github.com/Zetaniis/new-tab-with-bookmarks/issues"
+    "url": "https://github.com/sameerasw/new-tab/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Zetaniis/new-tab-with-bookmarks.git"
+    "url": "git+https://github.com/sameerasw/new-tab.git"
   },
   "license": "MIT",
-  "author": "Zetaniis",
+  "author": "sameerasw.com",
   "type": "commonjs",
   "main": "newtab.js",
   "scripts": {
+    "build": "bash build.sh",
     "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "ext": {
+    "name": "Glance New Tab by sameerasw.com",
+    "short_name": "Glance",
+    "description": "Replaces the new tab page with a grid of bookmarks from a chosen folder. Customizable layout and style.",
+    "gecko_id": "glance@sameerasw.com",
+    "gecko_min_version": "109.0"
   },
   "devDependencies": {}
 }

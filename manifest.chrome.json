@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "bookmarks",
+    "storage",
+    "topSites",
+    "contextMenus",
+    "favicon",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://www.bing.com/",
+    "https://sameerasw.com/",
+    "https://images.unsplash.com/"
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "options_page": "options.html",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
