@@ -67,6 +67,7 @@ for f in "${COMMON_FILES[@]}"; do
 done
 
 # Inject shared metadata + gecko block into the Firefox manifest template
+# data_collection_permissions must live INSIDE browser_specific_settings.gecko
 jq \
   --arg name "$EXT_NAME" \
   --arg short_name "$SHORT_NAME" \
@@ -79,7 +80,13 @@ jq \
     short_name: $short_name,
     version: $version,
     description: $desc,
-    browser_specific_settings: { gecko: { id: $gecko_id, strict_min_version: $gecko_min } }
+    browser_specific_settings: {
+      gecko: {
+        id: $gecko_id,
+        strict_min_version: $gecko_min,
+        data_collection_permissions: { required: ["none"] }
+      }
+    }
   }' \
   "$ROOT/manifest.firefox.json" > "$DIST/firefox/manifest.json"
 

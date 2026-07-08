@@ -23,7 +23,7 @@
     "short_name": "Glance",
     "description": "Replaces the new tab page with a grid of bookmarks from a chosen folder. Customizable layout and style.",
     "gecko_id": "glance@sameerasw.com",
-    "gecko_min_version": "109.0"
+    "gecko_min_version": "140.0"
   },
   "devDependencies": {}
 }

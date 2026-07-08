@@ -23,10 +23,6 @@
   },
   "options_page": "options.html",
   "content_security_policy": "script-src 'self'; object-src 'self'",
-  "data_collection_permissions": {
-    "required": [],
-    "optional": []
-  },
   "web_accessible_resources": [
     "bookmark_folder.svg",
     "default_url.svg",
