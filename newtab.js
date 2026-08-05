@@ -18,6 +18,80 @@ function getPastelColor(id) {
   return PASTEL_COLORS[num % PASTEL_COLORS.length];
 }
 
+const expandedFolderIds = new Set();
+
+function expandFolder(folderIcon, folderId, pastelColor) {
+  if (!folderIcon || !folderId) return;
+  folderIcon.classList.add("expanded");
+  expandedFolderIds.add(folderId);
+
+  chrome.bookmarks.getChildren(folderId, (children) => {
+    if (children && children.length > 0) {
+      let lastInserted = folderIcon;
+      const newIcons = [];
+
+      children.forEach((child) => {
+        const childIcon = document.createElement("a");
+        childIcon.className = `bookmark-icon folder-child folder-child-${folderId}`;
+        childIcon.title = child.title || (child.url ? "" : "Folder");
+        childIcon.style.backgroundColor = pastelColor;
+        childIcon.style.borderColor = pastelColor.replace(/[\d.]+\)/, '0.35)');
+
+        const childInner = document.createElement("div");
+        childInner.className = "bookmark-icon-inner";
+
+        if (!child.url) {
+          childIcon.href = "#";
+          const cImg = document.createElement("img");
+          cImg.src = "bookmark_folder.svg";
+          childInner.appendChild(cImg);
+          childIcon.addEventListener("click", (ce) => {
+            ce.preventDefault();
+            if (!IS_FIREFOX) {
+              chrome.tabs.create({ url: `chrome://bookmarks/?id=${child.id}` });
+            }
+          });
+        } else {
+          childIcon.href = child.url;
+          const cImg = document.createElement("img");
+          cImg.alt = "";
+          loadFaviconWithFallbacks(cImg, child.url);
+          childInner.appendChild(cImg);
+        }
+
+        childIcon.appendChild(childInner);
+        lastInserted.after(childIcon);
+        lastInserted = childIcon;
+        newIcons.push(childIcon);
+      });
+
+      requestAnimationFrame(() => {
+        newIcons.forEach((ci) => {
+          ci.offsetHeight;
+          ci.classList.add("show");
+        });
+        calculateNaturalHeight();
+      });
+    }
+  });
+}
+
+function collapseFolder(folderIcon, folderId) {
+  if (!folderIcon || !folderId) return;
+  folderIcon.classList.remove("expanded");
+  expandedFolderIds.delete(folderId);
+
+  const childrenToCollapse = document.querySelectorAll(`.folder-child-${folderId}`);
+  childrenToCollapse.forEach((child) => {
+    child.classList.remove("show");
+    setTimeout(() => {
+      child.remove();
+      calculateNaturalHeight();
+    }, 250);
+  });
+  setTimeout(calculateNaturalHeight, 50);
+}
+
 // Default settings
 let settings = {
   iconsPerRow: 6,
@@ -267,96 +341,38 @@ function renderBookmarks(bookmarks) {
       icon.classList.add("folder-trigger");
       icon.href = "#";
       icon.title = bm.title || "Folder";
-      
+
       const img = document.createElement("img");
       img.src = "bookmark_folder.svg";
       img.alt = "";
       insideIcon.appendChild(img);
-      
+
       const titleSpan = document.createElement("span");
       titleSpan.className = "folder-title";
       titleSpan.textContent = bm.title || "Folder";
       insideIcon.appendChild(titleSpan);
-      
+
       const pastelColor = PASTEL_COLORS[folderCount % PASTEL_COLORS.length];
       folderCount++;
-      
+
       icon.style.backgroundColor = pastelColor;
       icon.style.borderColor = pastelColor.replace(/[\d.]+\)/, '0.35)');
-      
+
       icon.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        
-        const isExpanded = icon.classList.contains("expanded");
-        
-        if (isExpanded) {
-          icon.classList.remove("expanded");
-          const childrenToCollapse = document.querySelectorAll(`.folder-child-${bm.id}`);
-          childrenToCollapse.forEach((child) => {
-            child.classList.remove("show");
-            setTimeout(() => {
-              child.remove();
-              calculateNaturalHeight();
-            }, 250);
-          });
-          setTimeout(calculateNaturalHeight, 50);
+
+        if (icon.classList.contains("expanded")) {
+          collapseFolder(icon, bm.id);
         } else {
-          icon.classList.add("expanded");
-          chrome.bookmarks.getChildren(bm.id, (children) => {
-            if (children && children.length > 0) {
-              let lastInserted = icon;
-              const newIcons = [];
-              
-              children.forEach((child) => {
-                const childIcon = document.createElement("a");
-                childIcon.className = `bookmark-icon folder-child folder-child-${bm.id}`;
-                childIcon.title = child.title || (child.url ? "" : "Folder");
-                childIcon.style.backgroundColor = pastelColor;
-                childIcon.style.borderColor = pastelColor.replace(/[\d.]+\)/, '0.35)');
-                
-                const childInner = document.createElement("div");
-                childInner.className = "bookmark-icon-inner";
-                
-                if (!child.url) {
-                  childIcon.href = "#";
-                  const cImg = document.createElement("img");
-                  cImg.src = "bookmark_folder.svg";
-                  childInner.appendChild(cImg);
-                  childIcon.addEventListener("click", (ce) => {
-                    ce.preventDefault();
-                    if (!IS_FIREFOX) {
-                      chrome.tabs.create({ url: `chrome://bookmarks/?id=${child.id}` });
-                    }
-                  });
-                } else {
-                  childIcon.href = child.url;
-                  const cImg = document.createElement("img");
-                  cImg.alt = "";
-                  loadFaviconWithFallbacks(cImg, child.url);
-                  childInner.appendChild(cImg);
-                }
-                
-                childIcon.appendChild(childInner);
-                
-                lastInserted.after(childIcon);
-                lastInserted = childIcon;
-                newIcons.push(childIcon);
-              });
-              
-              // Force layout calculation and apply transition class on the next frame
-              requestAnimationFrame(() => {
-                newIcons.forEach((ci) => {
-                  ci.offsetHeight; // trigger reflow
-                  ci.classList.add("show");
-                });
-                calculateNaturalHeight();
-              });
-            }
-          });
+          expandFolder(icon, bm.id, pastelColor);
         }
       });
-      
+
+      if (bm.id && expandedFolderIds.has(bm.id)) {
+        setTimeout(() => expandFolder(icon, bm.id, pastelColor), 0);
+      }
+
       elementToAppend = icon;
     }
     // chrome internals (Chrome-only; Firefox users won't have chrome:// bookmarks)
@@ -415,8 +431,8 @@ function renderBookmarks(bookmarks) {
 
       icon.addEventListener("dragend", () => {
         icon.classList.remove("dragging");
-        document.querySelectorAll(".bookmark-icon.drag-over").forEach((el) => {
-          el.classList.remove("drag-over");
+        document.querySelectorAll(".bookmark-icon").forEach((el) => {
+          el.classList.remove("drag-before", "drag-after");
         });
       });
 
@@ -425,17 +441,26 @@ function renderBookmarks(bookmarks) {
         e.dataTransfer.dropEffect = "move";
         const draggingEl = document.querySelector(".bookmark-icon.dragging");
         if (draggingEl && draggingEl !== icon && !icon.classList.contains("top-site")) {
-          icon.classList.add("drag-over");
+          const rect = icon.getBoundingClientRect();
+          const midX = rect.left + rect.width / 2;
+          if (e.clientX < midX) {
+            icon.classList.add("drag-before");
+            icon.classList.remove("drag-after");
+          } else {
+            icon.classList.add("drag-after");
+            icon.classList.remove("drag-before");
+          }
         }
       });
 
       icon.addEventListener("dragleave", () => {
-        icon.classList.remove("drag-over");
+        icon.classList.remove("drag-before", "drag-after");
       });
 
       icon.addEventListener("drop", (e) => {
         e.preventDefault();
-        icon.classList.remove("drag-over");
+        const isBefore = icon.classList.contains("drag-before");
+        icon.classList.remove("drag-before", "drag-after");
         const draggedId = e.dataTransfer.getData("text/plain");
         if (!draggedId || draggedId === bm.id) return;
 
@@ -443,8 +468,12 @@ function renderBookmarks(bookmarks) {
         chrome.bookmarks.get(bm.id, (targets) => {
           if (!targets || targets.length === 0) return;
           const targetBm = targets[0];
+          let newIndex = targetBm.index;
+          if (!isBefore) {
+            newIndex += 1;
+          }
           
-          chrome.bookmarks.move(draggedId, { index: targetBm.index }, () => {
+          chrome.bookmarks.move(draggedId, { index: newIndex }, () => {
             loadAndRenderBookmarks();
           });
         });
@@ -473,7 +502,8 @@ function renderBookmarks(bookmarks) {
 
   applyStaggeredRowAnimations();
   calculateNaturalHeight();
-  resetScrollProgress();
+  const currentProgress = maxScroll > 0 ? scrollY / maxScroll : 0;
+  applyScrollTransition(currentProgress);
 }
 
 function applyStaggeredRowAnimations() {
