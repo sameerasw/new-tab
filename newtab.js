@@ -399,10 +399,58 @@ function renderBookmarks(bookmarks) {
       const img = document.createElement("img");
       img.alt = "";
       loadFaviconWithFallbacks(img, bm.url);
-      insideIcon.appendChild(img);
+    insideIcon.appendChild(img);
     }
     icon.appendChild(insideIcon);
-    
+
+    if (!bm.isTopSite && !bm.isSettingsEntry && bm.id) {
+      icon.draggable = true;
+      icon.dataset.bookmarkId = bm.id;
+
+      icon.addEventListener("dragstart", (e) => {
+        e.dataTransfer.setData("text/plain", bm.id);
+        e.dataTransfer.effectAllowed = "move";
+        setTimeout(() => icon.classList.add("dragging"), 0);
+      });
+
+      icon.addEventListener("dragend", () => {
+        icon.classList.remove("dragging");
+        document.querySelectorAll(".bookmark-icon.drag-over").forEach((el) => {
+          el.classList.remove("drag-over");
+        });
+      });
+
+      icon.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        const draggingEl = document.querySelector(".bookmark-icon.dragging");
+        if (draggingEl && draggingEl !== icon && !icon.classList.contains("top-site")) {
+          icon.classList.add("drag-over");
+        }
+      });
+
+      icon.addEventListener("dragleave", () => {
+        icon.classList.remove("drag-over");
+      });
+
+      icon.addEventListener("drop", (e) => {
+        e.preventDefault();
+        icon.classList.remove("drag-over");
+        const draggedId = e.dataTransfer.getData("text/plain");
+        if (!draggedId || draggedId === bm.id) return;
+
+        // Fetch destination target index in Chrome/Firefox bookmarks tree
+        chrome.bookmarks.get(bm.id, (targets) => {
+          if (!targets || targets.length === 0) return;
+          const targetBm = targets[0];
+          
+          chrome.bookmarks.move(draggedId, { index: targetBm.index }, () => {
+            loadAndRenderBookmarks();
+          });
+        });
+      });
+    }
+
     if (bm.isTopSite) {
       container.appendChild(elementToAppend);
     } else {

@@ -275,6 +275,18 @@ body.keep-greeting-visible #bookmarks-container.main-phase #greeting {
   box-shadow: 0 6px 16px var(--shadow-color);
 }
 
+.bookmark-icon.dragging {
+  opacity: 0.35 !important;
+  transform: scale(0.92) !important;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.bookmark-icon.drag-over {
+  border-color: var(--accent-text-color) !important;
+  box-shadow: 0 0 0 2px var(--accent-text-color), 0 8px 24px var(--shadow-color) !important;
+  transform: scale(1.08) !important;
+}
+
 .bookmark-icon img {
   width: var(--bookmark-icon-size);
   height: var(--bookmark-icon-size);
