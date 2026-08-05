@@ -1729,3 +1729,74 @@ if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage)
     }
   });
 }
+
+// Data Export and Import
+const exportDataBtn = document.getElementById("exportDataBtn");
+const importDataBtn = document.getElementById("importDataBtn");
+const importFileInput = document.getElementById("importFileInput");
+
+if (exportDataBtn) {
+  exportDataBtn.addEventListener("click", () => {
+    chrome.storage.local.get(null, (data) => {
+      const filteredData = {};
+      for (const [key, value] of Object.entries(data)) {
+        // Exclude cached images/base64 binary data from config export
+        if (key.includes("Base64") || key.includes("ImageBase64")) continue;
+        if (typeof value === "string" && value.startsWith("data:image/")) continue;
+        filteredData[key] = value;
+      }
+
+      const exportObject = {
+        app: "Glance New Tab",
+        version: "1.0",
+        exportDate: new Date().toISOString(),
+        settings: filteredData
+      };
+      const jsonString = JSON.stringify(exportObject, null, 2);
+      const blob = new Blob([jsonString], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `glance-settings-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  });
+}
+
+if (importDataBtn && importFileInput) {
+  importDataBtn.addEventListener("click", () => {
+    importFileInput.click();
+  });
+
+  importFileInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const parsed = JSON.parse(event.target.result);
+        const importedSettings = parsed.settings || parsed;
+
+        if (typeof importedSettings !== "object" || importedSettings === null) {
+          alert("Invalid settings file format.");
+          return;
+        }
+
+        chrome.storage.local.set(importedSettings, () => {
+          alert("Settings imported successfully! Reloading tab...");
+          window.location.reload();
+        });
+      } catch (err) {
+        alert("Failed to parse JSON file: " + err.message);
+      }
+    };
+    reader.readAsText(file);
+    // Reset file input so re-selecting the same file works
+    importFileInput.value = "";
+  });
+}
+

@@ -1006,6 +1006,45 @@ body:has(
   border-color: var(--accent-text-color);
 }
 
+.data-actions-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.data-action-button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0.5rem 0.75rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: var(--text-color);
+  font-size: 0.75rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+.data-action-button svg {
+  color: var(--accent-text-color);
+  width: 14px;
+  height: 14px;
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.data-action-button:hover {
+  background: var(--icon-hover-bg);
+  border-color: var(--accent-text-color);
+}
+
 /* Bookmark Folders & Collapsible Expansions */
 .folder-trigger {
   width: auto !important;
