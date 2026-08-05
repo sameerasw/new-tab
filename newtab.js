@@ -56,7 +56,9 @@ let settings = {
   showGreeting: false,
   greetingName: "",
   keepGreetingVisible: false,
-  themeMode: "auto"
+  themeMode: "auto",
+  uiFont: "default",
+  clockFont: "default"
 };
 
 // Load settings from storage
@@ -75,6 +77,7 @@ function loadSettings() {
     applyClockSettings();
     applyDateSettings();
     applyThemeMode();
+    applyFonts();
     initSettingsUI();
     applyBackground();
     updateBingImageIfNeeded();
@@ -1236,6 +1239,105 @@ function initSettingsUI() {
       applyThemeMode();
     });
   });
+
+  populateFontDropdowns();
+
+  const uiFontSelect = document.getElementById("ui-font-select");
+  if (uiFontSelect) {
+    uiFontSelect.value = settings.uiFont || "default";
+    uiFontSelect.addEventListener("change", (e) => {
+      const val = e.target.value;
+      settings.uiFont = val;
+      chrome.storage.local.set({ uiFont: val });
+      applyFonts();
+      if (val !== "default") {
+        alert("Font applied. Note: variable font controls (like weight & roundedness) may not work on custom system fonts.");
+      }
+    });
+  }
+
+  const clockFontSelect = document.getElementById("clock-font-select");
+  if (clockFontSelect) {
+    clockFontSelect.value = settings.clockFont || "default";
+    clockFontSelect.addEventListener("change", (e) => {
+      const val = e.target.value;
+      settings.clockFont = val;
+      chrome.storage.local.set({ clockFont: val });
+      applyFonts();
+      if (val !== "default") {
+        alert("Font applied. Note: variable font controls (like weight & roundedness) may not work on custom system fonts.");
+      }
+    });
+  }
+}
+
+function applyFonts() {
+  const root = document.documentElement;
+  
+  if (settings.uiFont && settings.uiFont !== "default") {
+    root.style.setProperty("--custom-ui-font", `"${settings.uiFont}", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`);
+  } else {
+    root.style.removeProperty("--custom-ui-font");
+  }
+
+  const clockEl = document.getElementById("clock");
+  if (clockEl) {
+    if (settings.clockFont && settings.clockFont !== "default") {
+      clockEl.style.fontFamily = `"${settings.clockFont}", "Google Sans Flex", sans-serif`;
+    } else {
+      clockEl.style.fontFamily = "";
+    }
+  }
+}
+
+async function populateFontDropdowns() {
+  const uiFontSelect = document.getElementById("ui-font-select");
+  const clockFontSelect = document.getElementById("clock-font-select");
+  if (!uiFontSelect || !clockFontSelect) return;
+
+  let fonts = [];
+
+  // Try Chrome extension fontSettings API
+  if (typeof chrome !== "undefined" && chrome.fontSettings && chrome.fontSettings.getFontList) {
+    fonts = await new Promise((resolve) => {
+      chrome.fontSettings.getFontList((fontList) => {
+        if (chrome.runtime.lastError || !fontList) {
+          resolve([]);
+        } else {
+          resolve(fontList.map((f) => f.fontId || f.displayName).filter(Boolean));
+        }
+      });
+    });
+  }
+
+  // Try Web Font Access API
+  if (fonts.length === 0 && typeof window.queryLocalFonts === "function") {
+    try {
+      const availableFonts = await window.queryLocalFonts();
+      const fontFamilies = new Set();
+      availableFonts.forEach((f) => fontFamilies.add(f.family));
+      fonts = Array.from(fontFamilies);
+    } catch (e) {
+      // Permission denied or prompt dismissed
+    }
+  }
+
+  fonts = Array.from(new Set(fonts)).sort((a, b) => a.localeCompare(b));
+
+  const populate = (selectEl, currentValue) => {
+    selectEl.innerHTML = '<option value="default">Default</option>';
+    fonts.forEach((font) => {
+      const opt = document.createElement("option");
+      opt.value = font;
+      opt.textContent = font;
+      if (font === currentValue) opt.selected = true;
+      selectEl.appendChild(opt);
+    });
+    selectEl.value = currentValue || "default";
+  };
+
+  populate(uiFontSelect, settings.uiFont || "default");
+  populate(clockFontSelect, settings.clockFont || "default");
 }
 
 function toggleSettings() {
@@ -1784,6 +1886,13 @@ if (importDataBtn && importFileInput) {
         if (typeof importedSettings !== "object" || importedSettings === null) {
           alert("Invalid settings file format.");
           return;
+        }
+
+        if ("uiFont" in importedSettings && typeof importedSettings.uiFont !== "string") {
+          importedSettings.uiFont = "default";
+        }
+        if ("clockFont" in importedSettings && typeof importedSettings.clockFont !== "string") {
+          importedSettings.clockFont = "default";
         }
 
         chrome.storage.local.set(importedSettings, () => {
