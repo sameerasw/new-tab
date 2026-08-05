@@ -435,6 +435,9 @@ body.keep-greeting-visible #bookmarks-container.main-phase #greeting {
 }
 
 .settings-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 0.75rem;
@@ -443,6 +446,12 @@ body.keep-greeting-visible #bookmarks-container.main-phase #greeting {
   font-weight: 700;
   opacity: 0.6;
   margin: 0;
+}
+
+.settings-section-title .section-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .settings-section-header::after {
