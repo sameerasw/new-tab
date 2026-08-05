@@ -17,7 +17,19 @@ A minimalistic, customizable new tab page extension for Chromium-based browsers.
 - **Favicon Handling:** Uses Google’s favicon service with a fallback to a default icon.
 
 ## Installation
-- Load the repo as an unpacked extension in Chrome via `chrome://extensions`.
+- Load the repo as an unpacked extension in Chrome via `chrome://extensions` or Firefox via `about:debugging`.
+
+## Building for Production
+
+Run the build script to generate production-ready `.zip` store packages for Chrome Web Store and Firefox AMO:
+
+```bash
+./build.sh
+```
+
+This compiles shared metadata from `package.json` into browser-specific manifest configurations and outputs:
+- **Chrome Web Store zip**: `dist/glance-chrome.zip`
+- **Firefox AMO zip**: `dist/glance-firefox.zip`
 
 ## Sample background image css
 
