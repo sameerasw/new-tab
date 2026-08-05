@@ -706,7 +706,11 @@ body.keep-greeting-visible #bookmarks-container.main-phase #greeting {
   display: none;
 }
 
-.settings-section:not(.bing-active):not(.unsplash-active) .custom-bg-only {
+.settings-section:not(.custom-photo-active) .custom-photo-only {
+  display: none;
+}
+
+.settings-section:not(.bing-active):not(.unsplash-active):not(.custom-photo-active) .custom-bg-only {
   display: none;
 }
 

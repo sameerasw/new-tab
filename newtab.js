@@ -832,6 +832,12 @@ function applyClockSettings() {
     bgSection.classList.toggle("bing-active", settings.backgroundSource === "bing");
     bgSection.classList.toggle("unsplash-active", settings.backgroundSource === "unsplash");
     bgSection.classList.toggle("default-active", settings.backgroundSource === "default");
+    bgSection.classList.toggle("custom-photo-active", settings.backgroundSource === "custom");
+  }
+
+  const bgSourceSelect = document.getElementById("axis-bg-source");
+  if (bgSourceSelect) {
+    bgSourceSelect.value = settings.backgroundSource || "default";
   }
 
   const bgColorInput = document.getElementById("axis-bg-color");
@@ -1106,6 +1112,47 @@ function initSettingsUI() {
           }, 150);
         }
       }
+    });
+  }
+
+  const bgSourceSelect = document.getElementById("axis-bg-source");
+  if (bgSourceSelect) {
+    bgSourceSelect.addEventListener("change", (e) => {
+      const val = e.target.value;
+      settings.backgroundSource = val;
+      chrome.storage.local.set({ backgroundSource: val });
+      applyClockSettings();
+      applyBackground();
+      updateBingImageIfNeeded();
+      updateUnsplashImageIfNeeded();
+    });
+  }
+
+  const customPhotoBtn = document.getElementById("custom-photo-upload-btn");
+  const customPhotoFileInput = document.getElementById("customPhotoFileInput");
+  if (customPhotoBtn && customPhotoFileInput) {
+    customPhotoBtn.addEventListener("click", () => {
+      customPhotoFileInput.click();
+    });
+
+    customPhotoFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const base64Data = evt.target.result;
+        extractWallpaperTheme(base64Data, (theme) => {
+          chrome.storage.local.set({
+            customImageBase64: base64Data,
+            customImageTheme: theme
+          }, () => {
+            applyBackground();
+          });
+        });
+      };
+      reader.readAsDataURL(file);
+      customPhotoFileInput.value = "";
     });
   }
 
@@ -1544,6 +1591,30 @@ function applyBackground() {
           bgAttrEl.innerHTML = "";
         }
       }
+    });
+  } else if (settings.backgroundSource === "custom") {
+    chrome.storage.local.get(["customImageBase64", "customImageTheme"], (data) => {
+      if (data.customImageBase64) {
+        bgImageEl.style.backgroundImage = `url(${data.customImageBase64})`;
+        bgImageEl.classList.add("show-image");
+
+        if (settings.matchWallpaperColors) {
+          if (data.customImageTheme) {
+            applyTheme(data.customImageTheme);
+          } else {
+            extractWallpaperTheme(data.customImageBase64, (theme) => {
+              chrome.storage.local.set({ customImageTheme: theme });
+              applyTheme(theme);
+            });
+          }
+        } else {
+          applyTheme(null);
+        }
+      } else {
+        bgImageEl.classList.remove("show-image");
+        applyTheme(null);
+      }
+      if (bgAttrEl) bgAttrEl.innerHTML = "";
     });
   } else {
     bgImageEl.classList.remove("show-image");
