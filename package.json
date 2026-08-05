@@ -1,6 +1,6 @@
 {
   "name": "glance",
-  "version": "4.0",
+  "version": "5.0",
   "description": "A minimalistic, customizable new tab page extension. Displays bookmarks in a grid with customizable layout and style.",
   "homepage": "https://github.com/sameerasw/new-tab-with-bookmarks#readme",
   "bugs": {
