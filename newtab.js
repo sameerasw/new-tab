@@ -1297,29 +1297,58 @@ async function populateFontDropdowns() {
 
   let fonts = [];
 
-  // Try Chrome extension fontSettings API
-  if (typeof chrome !== "undefined" && chrome.fontSettings && chrome.fontSettings.getFontList) {
-    fonts = await new Promise((resolve) => {
-      chrome.fontSettings.getFontList((fontList) => {
-        if (chrome.runtime.lastError || !fontList) {
-          resolve([]);
-        } else {
-          resolve(fontList.map((f) => f.fontId || f.displayName).filter(Boolean));
-        }
-      });
-    });
-  }
-
-  // Try Web Font Access API
-  if (fonts.length === 0 && typeof window.queryLocalFonts === "function") {
+  // Web Font Access API
+  if (typeof window.queryLocalFonts === "function") {
     try {
       const availableFonts = await window.queryLocalFonts();
       const fontFamilies = new Set();
       availableFonts.forEach((f) => fontFamilies.add(f.family));
       fonts = Array.from(fontFamilies);
     } catch (e) {
-      // Permission denied or prompt dismissed
+      // Permission denied
     }
+  }
+
+  // Fallback to standard cross-platform system font list
+  if (fonts.length === 0) {
+    fonts = [
+      "Arial",
+      "Arial Black",
+      "Avenir",
+      "Avenir Next",
+      "BlinkMacSystemFont",
+      "Calibri",
+      "Comic Sans MS",
+      "Consolas",
+      "Courier New",
+      "Fira Code",
+      "Fira Sans",
+      "Futura",
+      "Georgia",
+      "Gill Sans",
+      "Google Sans",
+      "Google Sans Flex",
+      "Helvetica",
+      "Impact",
+      "Inter",
+      "JetBrains Mono",
+      "Lato",
+      "Menlo",
+      "Monaco",
+      "Montserrat",
+      "Open Sans",
+      "Outfit",
+      "Poppins",
+      "Roboto",
+      "Segoe UI",
+      "SF Pro Display",
+      "SF Pro Text",
+      "Tahoma",
+      "Times New Roman",
+      "Trebuchet MS",
+      "Ubuntu",
+      "Verdana"
+    ];
   }
 
   fonts = Array.from(new Set(fonts)).sort((a, b) => a.localeCompare(b));
