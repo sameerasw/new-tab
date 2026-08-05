@@ -1,6 +1,6 @@
 :root {
   color-scheme: light dark;
-  
+
   /* System default color fallbacks */
   --wp-bg-light: #ffffff;
   --wp-bg-dark: #222222;
@@ -9,11 +9,20 @@
   --wp-panel-rgb-light: 255, 255, 255;
   --wp-panel-rgb-dark: 0, 0, 0;
 
-  --bg-color: light-dark(var(--wallpaper-bg-light, var(--wp-bg-light)), var(--wallpaper-bg-dark, var(--wp-bg-dark)));
+  --bg-color: light-dark(
+    var(--wallpaper-bg-light, var(--wp-bg-light)),
+    var(--wallpaper-bg-dark, var(--wp-bg-dark))
+  );
   --text-color: light-dark(#222222, #eeeeee);
-  --accent-text-color: light-dark(var(--wallpaper-accent-light, var(--wp-text-light)), var(--wallpaper-accent-dark, var(--wp-text-dark)));
-  --panel-bg: light-dark(rgba(var(--wallpaper-panel-rgb-light, var(--wp-panel-rgb-light)), 0.45), rgba(var(--wallpaper-panel-rgb-dark, var(--wp-panel-rgb-dark)), 0.25));
-  
+  --accent-text-color: light-dark(
+    var(--wallpaper-accent-light, var(--wp-text-light)),
+    var(--wallpaper-accent-dark, var(--wp-text-dark))
+  );
+  --panel-bg: light-dark(
+    rgba(var(--wallpaper-panel-rgb-light, var(--wp-panel-rgb-light)), 0.45),
+    rgba(var(--wallpaper-panel-rgb-dark, var(--wp-panel-rgb-dark)), 0.45)
+  );
+
   --icon-bg: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
   --icon-hover-bg: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.18));
   --shadow-color: light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.3));
@@ -36,7 +45,14 @@ html {
   background: var(--bg-color);
   color: var(--text-color);
   overflow: hidden;
-  font-family: var(--custom-ui-font, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(
+    --custom-ui-font,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
 }
 
 body {
@@ -81,7 +97,9 @@ body {
   width: 100%;
   height: 100%;
   opacity: 0;
-  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .main-phase #clock-container {
@@ -102,7 +120,7 @@ body {
     "wdth" 100,
     "GRAD" 0,
     "ROND" 100;
-  transition: 
+  transition:
     opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
     transform 1s cubic-bezier(0.16, 1, 0.3, 1),
     font-size 1s cubic-bezier(0.16, 1, 0.3, 1),
@@ -156,7 +174,7 @@ body.keep-greeting-visible #bookmarks-container.main-phase #greeting {
     "wdth" 100,
     "GRAD" 0,
     "ROND" 100;
-  transition: 
+  transition:
     opacity 0.25s ease,
     font-size 0.2s ease,
     font-weight 0.2s ease;
@@ -309,7 +327,7 @@ body.keep-greeting-visible #bookmarks-container.main-phase #greeting {
   backdrop-filter: blur(var(--panel-blur));
   color: var(--text-color);
   border: 1px solid var(--panel-border);
-  border-radius: 16px;
+  border-radius: 32px;
   padding: 0.8rem;
   width: 300px;
   max-width: 95vw;
@@ -340,10 +358,13 @@ body.keep-greeting-visible #bookmarks-container.main-phase #greeting {
 }
 
 .settings-content {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   max-height: calc(85vh - 3.5rem);
   overflow-y: auto;
   overflow-x: hidden;
+  border-radius: 24px;
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
 }
@@ -407,14 +428,21 @@ body.keep-greeting-visible #bookmarks-container.main-phase #greeting {
 .settings-section {
   break-inside: avoid;
   background: light-dark(rgba(0, 0, 0, 0.03), rgba(255, 255, 255, 0.05));
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 0;
-  margin-bottom: 0.8rem;
+  margin-bottom: 0;
   overflow: hidden;
+  flex-shrink: 0;
+}
+
+.settings-section:first-child {
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
 }
 
 .settings-section:last-child {
-  margin-bottom: 0;
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
 }
 
 .settings-section-header {
@@ -444,7 +472,7 @@ body.keep-greeting-visible #bookmarks-container.main-phase #greeting {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 700;
-  opacity: 0.6;
+  opacity: 0.65;
   margin: 0;
 }
 
@@ -621,7 +649,9 @@ body.keep-greeting-visible #bookmarks-container.main-phase #greeting {
   cursor: pointer;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 .setting-item input[type="color"]:hover {
   border-color: rgba(255, 255, 255, 0.25);
@@ -719,7 +749,10 @@ body.keep-greeting-visible #bookmarks-container.main-phase #greeting {
   display: none;
 }
 
-.settings-section:not(.bing-active):not(.unsplash-active):not(.custom-photo-active) .custom-bg-only {
+.settings-section:not(.bing-active):not(.unsplash-active):not(
+    .custom-photo-active
+  )
+  .custom-bg-only {
   display: none;
 }
 
@@ -780,14 +813,17 @@ body:has(#settings-modal.show) #greeting {
 }
 
 /* Unblur Clock and Date when hovering over the Clock or Date settings section */
-body:has(#settings-modal.show .settings-section[data-section="clock"]:hover) #clock-container,
-body:has(#settings-modal.show .settings-section[data-section="date"]:hover) #clock-container,
+body:has(#settings-modal.show .settings-section[data-section="clock"]:hover)
+  #clock-container,
+body:has(#settings-modal.show .settings-section[data-section="date"]:hover)
+  #clock-container,
 body.color-picker-open #clock-container {
   filter: blur(0) !important;
 }
 
 /* Unblur Greeting when hovering over the Greeting settings section */
-body:has(#settings-modal.show .settings-section[data-section="greeting"]:hover) #greeting,
+body:has(#settings-modal.show .settings-section[data-section="greeting"]:hover)
+  #greeting,
 body.color-picker-open #greeting {
   filter: blur(0) !important;
 }
@@ -834,7 +870,8 @@ body:has(#settings-modal.show .settings-section[data-section="bookmarks"]:hover)
 
 #bg-image.show-image {
   display: block;
-  animation: bgFadeInZoom var(--bg-zoom-duration, 2.5s) cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: bgFadeInZoom var(--bg-zoom-duration, 2.5s)
+    cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes bgFadeInZoom {
@@ -908,9 +945,6 @@ body:has(
 }
 
 /* Developer Section Styles */
-.developer-section {
-  margin-bottom: 0.8rem;
-}
 
 .collapsible-button {
   width: 100%;
@@ -1104,7 +1138,8 @@ body:has(
   color: var(--text-color);
   opacity: 0.9;
   white-space: nowrap;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .folder-child {
@@ -1119,11 +1154,11 @@ body:has(
   pointer-events: none !important;
   overflow: hidden !important;
   border: 1.5px solid transparent;
-  transition: 
+  transition:
     width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
     margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1),
     margin-right 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1), 
+    opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1),
     background 0.2s ease,
     border-color 0.2s ease,
     border-radius 0.25s cubic-bezier(0.4, 0, 0.2, 1),
@@ -1156,7 +1191,10 @@ body:has(
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
-
